@@ -152,6 +152,9 @@
       this.ecf = g.cf ? Float32Array.from(g.cf, (v) => v / 10) : new Float32Array(ne);
       this.ecb = g.cb ? Float32Array.from(g.cb, (v) => v / 10) : new Float32Array(ne);
       this.egeom = g.geom || null;
+      // Géobase ID_TRC of each street edge, 0 for paths, OSM and connectors (graphs built after 2026-12-10; older ones have none).
+      // Winter mode joins the City's street snow-removal status on it (shared/snow.js).
+      this.etrc = g.trc ? Int32Array.from(g.trc) : null;
       // CSR adjacency of directed arcs
       const deg = new Int32Array(nn + 1);
       for (let e = 0; e < ne; e++) {

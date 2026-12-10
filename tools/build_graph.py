@@ -578,7 +578,7 @@ def main(extent):
                               "OFFSTREET": F_OFFSTREET, "UNPAVED": F_UNPAVED, "OSM": F_OSM, "CONNECTOR": F_CONNECTOR,
                               "PROT4S": F_PROT4S}},
            "nodes": [], "elev": [], "a": [], "b": [], "len": [], "tier": [], "dir": [], "name": [], "cf": [], "cb": [],
-           "flags": [], "geom": [], "names": names}
+           "flags": [], "geom": [], "trc": [], "names": names}
     lons, lats = TO_LL.transform([p[0] for p in node_xy], [p[1] for p in node_xy])
     for lo, la in zip(lons, lats):
         out["nodes"] += [round(lo * 1e6), round(la * 1e6)]
@@ -592,6 +592,10 @@ def main(extent):
         out["len"].append(int(round(e["len"] * 10))); out["tier"].append(e["tier"]); out["dir"].append(e["dir"])
         out["name"].append(name_idx[nm]); out["flags"].append(e["flags"])
         out["cf"].append(int(round(e.get("cf", 0) * 10))); out["cb"].append(int(round(e.get("cb", 0) * 10)))
+        # Géobase ID_TRC for street edges ("g<id>"; split pieces keep it), 0 otherwise. Winter mode joins the City's
+        # street snow-removal status on it (shared/snow.js). Adds about 0.4 MB to the island graph before gzip.
+        src = e.get("src") or ""
+        out["trc"].append(int(src[1:]) if src.startswith("g") and src[1:].isdigit() else 0)
         inner = e["xy"][1:-1]
         enc = []
         if inner:

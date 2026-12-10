@@ -1,0 +1,23 @@
+# Pisted street snow-removal relay (draft, 2026-12-10). Nothing here is deployed yet.
+# Setup steps are in README.md. The API key is a secret, never in this file:
+#   npx wrangler secret put SNOW_API_KEY
+name = "pisted-snow"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Every 5 minutes: the City's limit for this API is one call every 5 minutes per key.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "SNOW"
+id = "REPLACE_WITH_THE_KV_NAMESPACE_ID"   # from: npx wrangler kv namespace create SNOW
+
+[vars]
+# Production: the key the City sent on 2026-12-03 is for production. The test environment
+# (https://api.accept.montreal.ca/api/public-works/operations/snow-removal) needs its own key.
+API_BASE = "https://api.montreal.ca/api/public-works/operations/snow-removal"
+# Calls per 5-minute run. The spec says 1 per 5 minutes; the City's doc says 40 (of 2,500 items each). 1 is the safe
+# reading: a full first load of the island then takes several runs. Raise it only once the City confirms.
+MAX_CALLS = "1"
+ALLOW_ORIGINS = "https://www.pistemtl.ca,https://pistemtl.ca,http://localhost:8765,http://127.0.0.1:8765"

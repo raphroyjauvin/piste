@@ -275,6 +275,7 @@ body.winter #wx-btn .flake { display: inline; }
 .wx-winter { color: var(--navy-2); }
 .wx-winter .wx-ico { stroke: var(--navy-2); }
 .wx-note { font-size: 11px; color: var(--ink-3); }
+.wx-snow-warn { color: var(--gap-ink); }   /* street snow removal on the route: calm, never red (product rule) */
 
 .legend { position: absolute; left: 404px; bottom: 26px; z-index: 4; }
 .legend details { background: rgba(255, 253, 248, .95); border: var(--edge); border-radius: var(--r-card); box-shadow: var(--flat); padding: 8px 12px; font-size: 13px; max-width: 420px; }

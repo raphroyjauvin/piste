@@ -3,7 +3,7 @@
    winter mode (4-season network) · wind & rain · live BIXI · English / French. */
 (async function () {
   "use strict";
-  const C = window.BikeCommon, I = window.BikeI18n, WX = window.BikeWeather, BX = window.BikeBixi;
+  const C = window.BikeCommon, I = window.BikeI18n, WX = window.BikeWeather, BX = window.BikeBixi, SN = window.BikeSnow;
   const { Router, weightsFor, routeSettings, activeWorks, PROFILES } = window.BikeRouter;
   const $ = (s) => document.querySelector(s);
   const t = (k, v) => I.t(k, v);
@@ -371,6 +371,7 @@
     setMapTexts(); applyLayers();
     wind.set(state.wxData, on);   // what an untyped precipitation is: snow in winter mode
     if (on) loadWeather();   // snow and ice status
+    if (on) snow.start(); else snow.stop();   // street snow removal (shared/snow.js): off until its server address is set
     renderWxCard();
     classicsRouted = false;   // the classics re-route on the 4-season network
     recompute(true);
@@ -593,6 +594,37 @@
     if (key !== windKey) { windArr = router.windCost((wx.now.dir + 180) % 360, (wx.now.wind / 3.6) * 0.6, WX.speedWith); windKey = key; }
     return windArr;
   }
+  // ------------------------------------------------------------------ street snow removal (winter mode; draft 2026-12-10)
+  // The City's Planif-Neige status for the streets of the selected route, from our own server's snapshot (shared/snow.js).
+  // Streets only: it can't say whether a bike path is cleared. Calm wording, soft orange at most: nothing here closes a street.
+  const SNOW_DEMO = SN.demo(params);
+  const snow = SN.client(() => { renderWxCard(); });
+  const hhmm = (ms) => new Date(ms).toLocaleTimeString(I.lang === "fr" ? "fr-CA" : "en-CA", { hour: "2-digit", minute: "2-digit", timeZone: "America/Toronto" });
+  function snowRows() {
+    if (!snow.enabled && !SNOW_DEMO) return [`<div class="wx-row wx-note">${t("noClearing")}</div>`];
+    const sel = state.routes[state.sel];
+    const snap = SNOW_DEMO ? SN.demoSnap(sel && sel.r, router) : snow.snap;
+    const rows = [];
+    if (SNOW_DEMO) rows.push(`<div class="wx-row wx-note">${t("snowDemo")}</div>`);
+    if (!snap) return rows.concat(`<div class="wx-row wx-note">${t("snowStale", { h: "—" })}</div>`);
+    if (sel) {
+      const s = SN.forRoute(sel.r, router, snap);
+      if (s.stale) rows.push(`<div class="wx-row wx-winter">${C.esc(t("snowStale", { h: hhmm(s.updated) }))}</div>`);
+      else {
+        const names = (k) => [...new Set(s.stretches.filter((x) => x.kind === k).map((x) => x.name || t("path")))].slice(0, 2).join(", ");
+        const firstAt = Math.min(...s.stretches.filter((x) => x.kind === "planned" && x.from != null).map((x) => x.from));
+        if (s.metres.loading) rows.push(`<div class="wx-row wx-snow-warn"><span>${C.esc(t("snowLoading", { s: names("loading") }))}</span></div>`);
+        if (s.metres.planned) rows.push(`<div class="wx-row wx-snow-warn"><span>${C.esc(t("snowPlanned", { s: names("planned"), h: isFinite(firstAt) ? hhmm(firstAt * 60e3) : "" }))}</span></div>`);
+        if (!s.metres.loading && !s.metres.planned) {
+          const p = s.streetM ? s.metres.covered / s.streetM : 0;
+          rows.push(`<div class="wx-row wx-winter"><span>${C.esc(p >= 0.1 ? t("snowCovered", { p: I.pct(p) }) : s.metres.done ? t("snowDone") : t("snowNoOp"))}</span></div>`);
+        }
+      }
+    }
+    rows.push(`<div class="wx-row wx-note">${C.esc(t("snowSource", { h: hhmm(snap.updated) }))}</div>`);
+    return rows;
+  }
+
   // The card's rain row, or the snow row: what is falling now decides, and with nothing falling winter mode asks for the snow outlook
   function precipRow(wx) {
     const wet = WX.precipNow(wx, state.winter);
@@ -625,7 +657,7 @@
         rows.push(`<div class="wx-row wx-winter"><span>${wx.snow24 >= 0.5 ? t("snow24", { cm: I.num(wx.snow24, 0), t: I.num(wx.now.temp, 0) }) : t("noSnow", { t: I.num(wx.now.temp, 0) })}</span></div>`);
         if (wx.icy) rows.push(`<div class="wx-row wx-winter"><span>${t("icy")}</span></div>`);
       }
-      rows.push(`<div class="wx-row wx-note">${t("noClearing")}</div>`);
+      rows.push(...snowRows());
     }
     card.innerHTML = rows.join(""); card.hidden = false;
   }

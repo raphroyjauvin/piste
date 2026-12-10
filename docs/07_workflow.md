@@ -36,5 +36,6 @@ Moved out of `CLAUDE.md` on 2026-11-21 so it loads only when a task needs it. `C
   - REM lines and stations (OpenStreetMap, ODbL)
   - Canopée 2019, Ville de Montréal (CC BY 4.0), the tree mask for the 3D trees
   - BIXI GBFS (station locations and live status)
+  - Street snow removal (Planif-Neige API), Ville de Montréal (CC BY 4.0 on the open-data catalog; the API spec itself says "tous droits réservés": check before launch). Draft only, not live
   - Open-Meteo forecast (CC BY 4.0; free for non-commercial use: check the terms before a public launch)
   - Wikimedia Commons photo authors (credited on each card; see `prototypes/shared/photos/credits.json`)

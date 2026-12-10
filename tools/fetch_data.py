@@ -33,6 +33,8 @@ OPENDATA = {
     "mtl_reseau_cyclable/reseau_cyclable.geojson": "https://donnees.montreal.ca/dataset/5ea29f40-1b5b-4f34-85b3-7c67088ff536/resource/0dc6612a-be66-406b-b2d9-59c9e1c65ebf/download/reseau_cyclable.geojson",
     "mtl_pum2050_corridors/corr_mobdurable.geojson": "https://donnees.montreal.ca/fr/dataset/289f9128-df6a-4230-a600-fcae6e1239c2/resource/7ef2c7c4-7485-4cac-a304-0454dc777bd5/download/corr_mobdurable.geojson",
     "mtl_info_travaux_snapshot/impacts-entraves-travaux-en-cours.csv": "https://donnees.montreal.ca/dataset/667342f7-f667-4c3c-9837-65e81312cd8d/resource/a2bc8014-488c-495d-941b-e7ae1999d1bd/download/impacts-entraves-travaux-en-cours.csv",
+    # Géobase double 2026-2027 (static, one row per street side): joins the street snow-removal status to ID_TRC (tools/build_snow_sides.py)
+    "mtl_geobase_double_2026_2027/gbdouble.csv": "https://donnees.montreal.ca/dataset/224948ab-167c-4727-a663-25d2495a40a0/resource/5975c487-3dd6-4aba-b029-9c6a8348cd0c/download/gbdouble.csv",
     "mtl_fontaines_a_boire/fontaine_eau_potable_v2018.csv": "https://donnees.montreal.ca/fr/dataset/3ff400f3-63cd-446d-8405-842383377fb8/resource/26659739-540d-4fe2-8107-5f35ab7e807c/download/fontaine_eau_potable_v2018.csv",
 }
 GTFS = {"stm_gtfs/gtfs_stm.zip": "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip"}
